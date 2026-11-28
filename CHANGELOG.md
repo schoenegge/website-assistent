@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.0.3 (28.11.2026)
+
+- Beim Runterscrollen schrumpft die Leiste zum runden Knopf unten rechts, statt ganz zu verschwinden. Beim Hochscrollen und am Seitenende kommt die volle Leiste zurück. Gilt für alle Websites (Oliver). Zählung `chat_geoeffnet` mit Quelle `symbol_gescrollt`.
+
 ## 1.0.2 (18.11.2026)
 
 - Beim ersten Öffnen stehen bis zu drei Einstiegsfragen der Seite unter der Begrüßung.

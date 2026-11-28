@@ -244,8 +244,10 @@ export function ChatAssistent({ konfig, zusatzKoerper }: Eigenschaften) {
   // Beispielfrage, mit der der Chat geöffnet wurde: Platzhalter im Chat und
   // Text, der beim Absenden ohne eigene Eingabe gestellt wird.
   const [vorschlag, setVorschlag] = useState<string | null>(null)
-  // Beim Lesen (nach unten scrollen) tritt die Leiste zurück, beim Hochscrollen
-  // und am Seitenende kommt sie wieder (Lesertest 18.11.2026: sie verdeckte Text).
+  // Beim Lesen (nach unten scrollen) schrumpft die Leiste zum runden Knopf unten rechts,
+  // beim Hochscrollen und am Seitenende kommt sie wieder (Lesertest 18.11.2026: sie
+  // verdeckte Text; seit 28.11.2026 Knopf statt ganz weg, damit der Assistent immer
+  // erreichbar bleibt, Oliver, gilt für alle Websites).
   const [weggescrollt, setWeggescrollt] = useState(false)
 
   useEffect(() => {
@@ -633,16 +635,16 @@ export function ChatAssistent({ konfig, zusatzKoerper }: Eigenschaften) {
         </div>
       )}
 
-      {minimiert && !offen && (
+      {(minimiert || weggescrollt) && !offen && (
       <button
         type="button"
         onClick={() => {
-          if (!offen) zaehle('chat_geoeffnet', { quelle: 'symbol' })
+          if (!offen) zaehle('chat_geoeffnet', { quelle: minimiert ? 'symbol' : 'symbol_gescrollt' })
           setOffen((zustand) => !zustand)
         }}
         aria-expanded={offen}
         aria-label={offen ? 'Assistent schließen' : 'Assistent öffnen'}
-        className="flex h-14 w-14 items-center justify-center rounded-full bg-neutral-950 text-white shadow-lg transition hover:bg-[var(--a-akzent)] hover:text-[var(--a-auf-akzent)] focus-visible:ring-2 focus-visible:ring-[var(--a-akzent)] focus-visible:ring-offset-2"
+        className="assistent-knopf flex h-14 w-14 items-center justify-center rounded-full bg-neutral-950 text-white shadow-lg transition hover:bg-[var(--a-akzent)] hover:text-[var(--a-auf-akzent)] focus-visible:ring-2 focus-visible:ring-[var(--a-akzent)] focus-visible:ring-offset-2"
       >
         {offen ? (
           <SchliessenIcon className="h-6 w-6" />
