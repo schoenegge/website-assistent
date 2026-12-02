@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.0.4 (02.12.2026)
+
+- Kostenabfrage: ein einzelner Aussetzer beim Abruf des Ausgabenstands wird nach 1,5 s einmal wiederholt, der Alarm kommt erst nach zwei Fehlschlägen in Folge. Ohne bekannten Ausgabenstand bleibt der Assistent in Produktion weiter aus (Karte CuewpVOg).
+
 ## 1.0.3 (28.11.2026)
 
 - Beim Runterscrollen schrumpft die Leiste zum runden Knopf unten rechts, statt ganz zu verschwinden. Beim Hochscrollen und am Seitenende kommt die volle Leiste zurück. Gilt für alle Websites (Oliver). Zählung `chat_geoeffnet` mit Quelle `symbol_gescrollt`.

@@ -46,6 +46,11 @@ const gatewayOhneCache = createGateway({
 
 const PRUEF_ABSTAND_MS = 2 * 60 * 1000
 const FEHLER_ABSTAND_MS = 60 * 1000
+// Ein einzelner Aussetzer (24.11.2026: GatewayAuthenticationError, danach
+// wieder in Ordnung) wird nach kurzer Pause einmal wiederholt.
+const WIEDERHOLUNG_PAUSE_MS = 1500
+// Alarm erst, wenn so viele Prüfungen in Folge gescheitert sind.
+const ALARM_AB_FEHLERN = 2
 // Ein Stand, der älter ist, gilt nicht mehr als bekannt.
 const HOECHSTALTER_MS = 60 * 60 * 1000
 
@@ -75,22 +80,38 @@ type Stand = { usd: number; monat: string; zeit: number }
 let letzterStand: Stand | null = null
 let naechstePruefung = 0
 let laufendeAbfrage: Promise<void> | null = null
+let fehlerInFolge = 0
 
-async function frageGatewayAb() {
-  const monat = monatUtc()
-  try {
-    const bericht = await gatewayOhneCache.getSpendReport({
+async function holeSpendReport(monat: ReturnType<typeof monatUtc>) {
+  const abfrage = () =>
+    gatewayOhneCache.getSpendReport({
       startDate: monat.start,
       endDate: monat.heute,
       groupBy: 'tag',
       tags: [kostenTag()],
     })
+  try {
+    return await abfrage()
+  } catch (fehler) {
+    console.warn('[assistent] Spend-Report fehlgeschlagen, zweiter Versuch:', fehler)
+    await new Promise((weiter) => setTimeout(weiter, WIEDERHOLUNG_PAUSE_MS))
+    return await abfrage()
+  }
+}
+
+async function frageGatewayAb() {
+  const monat = monatUtc()
+  try {
+    const bericht = await holeSpendReport(monat)
+    fehlerInFolge = 0
     const usd = bericht.results.reduce((summe, zeile) => summe + (zeile.totalCost ?? 0), 0)
     letzterStand = { usd, monat: monat.schluessel, zeit: Date.now() }
     naechstePruefung = Date.now() + PRUEF_ABSTAND_MS
   } catch (fehler) {
     console.error('[assistent] Kostenstand aus dem AI Gateway nicht lesbar:', fehler)
     naechstePruefung = Date.now() + FEHLER_ABSTAND_MS
+    fehlerInFolge += 1
+    if (fehlerInFolge < ALARM_AB_FEHLERN) return
     await alarmiere(
       `kosten-unlesbar:${monat.heute}`,
       24 * 60 * 60 * 1000,
