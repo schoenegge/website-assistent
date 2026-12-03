@@ -87,6 +87,12 @@ export type ClientKonfig = {
   beispielfragen: Beispielfragen
   /** Browser-Ereignisse, die den Chat mit einem Text öffnen (z. B. Konfigurator). */
   oeffnenMitText?: string[]
+  /**
+   * Volle Leiste nur ganz oben auf der Seite, danach bis zum Neuladen nur der runde Knopf,
+   * auch beim Hochscrollen und am Seitenende (seit 1.0.5, Fixseite 03.12.2026: die Leiste
+   * verdeckte mittig Inhalte und wirkte neben dem Knopf wie ein zweiter Chat-Einstieg).
+   */
+  leisteNurOben?: boolean
 }
 
 export type Farben = {

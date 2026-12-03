@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.0.5 (03.12.2026)
+
+- Neuer Schalter `leisteNurOben` in der Client-Konfiguration: die volle Leiste erscheint nur am Seitenanfang, danach bleibt es beim runden Knopf, auch beim Hochscrollen und am Seitenende. Ohne Schalter bleibt alles wie in 1.0.3 (schoenegge.io unverändert). Fixseite schaltet ihn ein (Feedback Hannes, Leiste verdeckte am Desktop „Alle Schritte im Detail“).
+
 ## 1.0.4 (02.12.2026)
 
 - Kostenabfrage: ein einzelner Aussetzer beim Abruf des Ausgabenstands wird nach 1,5 s einmal wiederholt, der Alarm kommt erst nach zwei Fehlschlägen in Folge. Ohne bekannten Ausgabenstand bleibt der Assistent in Produktion weiter aus (Karte CuewpVOg).

@@ -250,19 +250,27 @@ export function ChatAssistent({ konfig, zusatzKoerper }: Eigenschaften) {
   // erreichbar bleibt, Oliver, gilt für alle Websites).
   const [weggescrollt, setWeggescrollt] = useState(false)
 
+  const nurOben = konfig.leisteNurOben === true
   useEffect(() => {
     let zuletzt = window.scrollY
     function beiScroll() {
       const y = window.scrollY
+      if (nurOben) {
+        // Leiste nur am Seitenanfang, sonst immer der Knopf (leisteNurOben, seit 1.0.5).
+        setWeggescrollt(y >= 120)
+        zuletzt = y
+        return
+      }
       const amEnde = window.innerHeight + y >= document.documentElement.scrollHeight - 80
       if (amEnde || y < 120) setWeggescrollt(false)
       else if (y > zuletzt + 8) setWeggescrollt(true)
       else if (y < zuletzt - 8) setWeggescrollt(false)
       zuletzt = y
     }
+    beiScroll()
     window.addEventListener('scroll', beiScroll, { passive: true })
     return () => window.removeEventListener('scroll', beiScroll)
-  }, [])
+  }, [nurOben])
   const fragen = useMemo(() => beispielfragen(konfig.beispielfragen, pfad), [konfig, pfad])
   const { frage: aktuelleFrage, sichtbar: sichtbareFrage } = useBeispielfrage(
     fragen,
