@@ -251,10 +251,33 @@ export function ChatAssistent({ konfig, zusatzKoerper }: Eigenschaften) {
   const [weggescrollt, setWeggescrollt] = useState(false)
 
   const nurOben = konfig.leisteNurOben === true
+  // leisteErstNachScroll (seit 1.0.6): beim Laden weder Leiste noch Knopf, erst nach dem
+  // ersten Scrollen gleitet die Leiste herein. Kurze Seiten ohne Scrollweg zeigen sie sofort.
+  const erstNachScroll = konfig.leisteErstNachScroll === true
+  const [erschienen, setErschienen] = useState(!erstNachScroll)
   useEffect(() => {
     let zuletzt = window.scrollY
+    let schonDa = !erstNachScroll
+    // Nach dem Erscheinen bleibt die Leiste eine knappe Bildschirmhöhe lang stehen,
+    // sonst würde sie beim Weiterscrollen sofort wieder zum Knopf schrumpfen.
+    let haltenBis = 0
     function beiScroll() {
       const y = window.scrollY
+      if (!schonDa) {
+        const kurz = document.documentElement.scrollHeight <= window.innerHeight + 120
+        if (kurz || y >= 200) {
+          schonDa = true
+          haltenBis = y + window.innerHeight * 0.75
+          setErschienen(true)
+          setWeggescrollt(false)
+        }
+        zuletzt = y
+        return
+      }
+      if (y < haltenBis) {
+        zuletzt = y
+        return
+      }
       if (nurOben) {
         // Leiste nur am Seitenanfang, sonst immer der Knopf (leisteNurOben, seit 1.0.5).
         setWeggescrollt(y >= 120)
@@ -269,12 +292,16 @@ export function ChatAssistent({ konfig, zusatzKoerper }: Eigenschaften) {
     }
     beiScroll()
     window.addEventListener('scroll', beiScroll, { passive: true })
-    return () => window.removeEventListener('scroll', beiScroll)
-  }, [nurOben])
+    window.addEventListener('resize', beiScroll, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', beiScroll)
+      window.removeEventListener('resize', beiScroll)
+    }
+  }, [nurOben, erstNachScroll])
   const fragen = useMemo(() => beispielfragen(konfig.beispielfragen, pfad), [konfig, pfad])
   const { frage: aktuelleFrage, sichtbar: sichtbareFrage } = useBeispielfrage(
     fragen,
-    aktiv && !offen && !minimiert && !weggescrollt,
+    aktiv && erschienen && !offen && !minimiert && !weggescrollt,
   )
   const eingabeFeld = useRef<HTMLInputElement>(null)
   const verlaufEnde = useRef<HTMLDivElement>(null)
@@ -449,10 +476,10 @@ export function ChatAssistent({ konfig, zusatzKoerper }: Eigenschaften) {
     >
       {zeigeLeiste && (
         <div
-          aria-hidden={weggescrollt || undefined}
+          aria-hidden={weggescrollt || !erschienen || undefined}
           className={clsx(
             'assistent-leiste fixed bottom-4 left-1/2 z-50 flex w-[min(40rem,calc(100vw-2rem))] -translate-x-1/2 items-center gap-1 rounded-2xl border border-[var(--a-rahmen)] bg-white p-1.5 shadow-xl transition duration-300 motion-reduce:transition-none sm:bottom-6',
-            weggescrollt && 'pointer-events-none translate-y-[160%] opacity-0',
+            (weggescrollt || !erschienen) && 'pointer-events-none translate-y-[160%] opacity-0',
           )}
         >
           <button

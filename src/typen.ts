@@ -93,6 +93,13 @@ export type ClientKonfig = {
    * verdeckte mittig Inhalte und wirkte neben dem Knopf wie ein zweiter Chat-Einstieg).
    */
   leisteNurOben?: boolean
+  /**
+   * Beim Laden weder Leiste noch Knopf; die Leiste erscheint erst nach dem ersten Scrollen
+   * (ab 200 px) und bleibt dann eine knappe Bildschirmhöhe stehen, danach gilt das übliche
+   * Verhalten. Seiten ohne Scrollweg zeigen sie sofort (seit 1.0.6, schoenegge.io 18.12.2026,
+   * Gremium-Entscheid 17.12.).
+   */
+  leisteErstNachScroll?: boolean
 }
 
 export type Farben = {

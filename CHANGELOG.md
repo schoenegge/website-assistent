@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.0.6 (18.12.2026)
+
+- Neuer Schalter `leisteErstNachScroll`: beim Laden weder Leiste noch Knopf, die Leiste gleitet erst nach dem ersten Scrollen (ab 200 px) herein und bleibt dann eine knappe Bildschirmhöhe stehen, danach Verhalten wie 1.0.3. Kurze Seiten ohne Scrollweg zeigen sie sofort. Ohne Schalter bleibt alles wie bisher (Fixseite unverändert). schoenegge.io schaltet ihn ein (Gremium-Entscheid 17.12.2026, Messung ab 04.01.2027).
+
 ## 1.0.5 (03.12.2026)
 
 - Neuer Schalter `leisteNurOben` in der Client-Konfiguration: die volle Leiste erscheint nur am Seitenanfang, danach bleibt es beim runden Knopf, auch beim Hochscrollen und am Seitenende. Ohne Schalter bleibt alles wie in 1.0.3 (schoenegge.io unverändert). Fixseite schaltet ihn ein (Feedback Hannes, Leiste verdeckte am Desktop „Alle Schritte im Detail“).
